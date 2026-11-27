@@ -158,8 +158,10 @@ static bool is_specifier_qualifier(const Token * token) {
  *
  * Position is updated only upon success.
  *---------------------------------------------------------------*/
-static bool is_valid_one_specifier_declaration(const TokenStream *stream, size_t *position) {
-    //Memory guards
+
+//This function is exception as it acts as memory guards for subsequent functions.
+static bool is_valid_input(const TokenStream * stream, const size_t * position){
+
     if (stream == nullptr || stream->tokens == nullptr) {
         printf("Error: attempt to parse a NULL token stream.\n");
         return false;
@@ -168,10 +170,15 @@ static bool is_valid_one_specifier_declaration(const TokenStream *stream, size_t
         printf("Error: attempt to parse a NULL position.\n");
         return false;
     }
-    if (*position > stream->size - 2) {
-        printf("Attempt to parse a function definition beyond end of TokenStream.\n");
+    if(*position > stream->size){
+        printf("Error: position value out of bounds for TokenStream size.\n");
         return false;
     }
+    return true;
+}
+static bool is_valid_one_specifier_declaration(const TokenStream *stream, size_t *position) {
+
+    if(!is_valid_input(stream, position) || stream->size - *position < 2){ return false; }
 
     //Function logic
     const size_t temporary_position = *position;
@@ -184,18 +191,7 @@ static bool is_valid_one_specifier_declaration(const TokenStream *stream, size_t
 }
 static bool is_valid_two_specifier_declaration(const TokenStream *stream, size_t *position) {
     //Memory guards
-    if (stream == nullptr || stream->tokens == nullptr) {
-        printf("Error: attempt to parse a NULL token stream.\n");
-        return false;
-    }
-    if (position == nullptr) {
-        printf("Error: attempt to parse a NULL position.\n");
-        return false;
-    }
-    if (*position > stream->size || stream->size - *position < 3) {
-        printf("Attempt to parse beyond end of TokenStream.\n");
-        return false;
-    }
+    if(!is_valid_input(stream, position) || stream->size - * position < 3){ return false; }
 
     //Function logic
     const size_t temporary_position = *position;
@@ -240,50 +236,15 @@ static bool is_valid_two_specifier_declaration(const TokenStream *stream, size_t
     return false;
 }
 static bool is_valid_declaration_specifier_sequence(const TokenStream *stream, size_t *position) {
-    if (stream == nullptr || stream->tokens == nullptr) {
-        printf("Error: attempt to parse a NULL token stream.\n");
-        return false;
-    }
-    if (position == nullptr) {
-        printf("Error: attempt to parse a NULL position.\n");
-        return false;
-    }
-    //Function logic
-    size_t temporary_position = *position;
-    //Function logic
-    if (*position + 3 <= stream->size) {
-        if (is_valid_two_specifier_declaration(stream, &temporary_position)) {
-            *position = temporary_position;
-            return true;
-        }
-        if (is_valid_one_specifier_declaration(stream, &temporary_position)) {
-            *position = temporary_position;
-            return true;
-        }
-    }
-    if (*position + 2 <= stream->size) {
-        if (is_valid_one_specifier_declaration(stream, &temporary_position)) {
-            *position = temporary_position;
-            return true;
-        }
-    }
-    return false;
+
+    return is_valid_two_specifier_declaration(stream, position) || is_valid_one_specifier_declaration(stream, position);
+
 }
 static bool is_valid_parameter(const TokenStream *stream , size_t *position) {
 
     //Memory guards
-    if (stream == nullptr || stream->tokens == nullptr) {
-        printf("Error: attempt to parse a NULL token stream.\n");
-        return false;
-    }
-    if (position == nullptr) {
-        printf("Error: attempt to parse a NULL position.\n");
-        return false;
-    }
-    if (*position > stream->size) {
-        printf("Attempt to parse a function definition beyond end of TokenStream.\n");
-        return false;
-    }
+    if (!is_valid_input(stream, position)){ return false; }
+
     size_t temporary_position = *position;
     //Function logic
     if (is_valid_declaration_specifier_sequence(stream, &temporary_position)) {
@@ -299,18 +260,9 @@ static bool is_valid_parameter(const TokenStream *stream , size_t *position) {
 }
 
 static bool is_valid_parameter_list(const TokenStream* stream, size_t * position) {
-    if (stream == nullptr || stream->tokens == nullptr) {
-        printf("Error: attempt to parse a NULL token stream.\n");
-        return false;
-    }
-    if (position == nullptr) {
-        printf("Error: attempt to parse a NULL position.\n");
-        return false;
-    }
-    if (*position > stream->size) {
-        printf("Attempt to parse a function definition beyond end of TokenStream.\n");
-        return false;
-    }
+
+    if (!is_valid_input(stream, position)){ return false; }
+
     size_t temporary_position = *position;
     if (token_at(stream, temporary_position)->type != L_PARENTHESES) { return false; }
     if (temporary_position + 1 >= stream->size) { return false; }
@@ -345,31 +297,20 @@ static bool is_valid_parameter_list(const TokenStream* stream, size_t * position
  * ---------------------------------------------------------------------------*/
 static bool is_valid_function_header(const TokenStream *stream , size_t *position) {
 
-    if (stream == nullptr || stream->tokens == nullptr) {
-        printf("Error: attempt to parse a NULL token stream.\n");
-        return false;
-    }
-    if (position == nullptr) {
-        printf("Error: attempt to parse a NULL position.\n");
-        return false;
-    }
-    if (*position > stream->size) {
-        printf("Attempt to parse a function definition beyond end of TokenStream.\n");
-        return false;
-    }
+    if (!is_valid_input(stream, position)){ return false; }
 
     size_t temporary_position = *position;
 
-    if((temporary_position < stream->size - 2) &&
+    if((stream->size - temporary_position >= 2) &&
         ((is_type_qualifier(token_at(stream, temporary_position)) && is_storage_class_specifier(token_at(stream, temporary_position + 1))) ||
             (is_storage_class_specifier(token_at(stream, temporary_position)) && is_type_qualifier(token_at(stream, temporary_position + 1))))){
             temporary_position+=2;
     }
-    else if((temporary_position < stream->size -1) && (is_type_qualifier(token_at(stream, temporary_position)) || is_storage_class_specifier(token_at(stream, temporary_position)))){
+    else if((temporary_position < stream->size) && (is_type_qualifier(token_at(stream, temporary_position)) || is_storage_class_specifier(token_at(stream, temporary_position)))){
         temporary_position++;
     }
     //handle void as a return value as a special case
-    if(temporary_position < stream->size - 2){
+    if(stream->size - temporary_position >= 2){
         if(token_at(stream, temporary_position)->type == KEYWORD && compare_string_slice_to_c_string(token_at(stream, temporary_position)->slice, "void")){
             temporary_position++;
             if(token_at(stream, temporary_position)->type == IDENTIFIER){
@@ -378,6 +319,7 @@ static bool is_valid_function_header(const TokenStream *stream , size_t *positio
                     *position = temporary_position;
                     return true;
                 }
+                return false;
             }else{ return false; }
         }
     }
@@ -387,18 +329,77 @@ static bool is_valid_function_header(const TokenStream *stream , size_t *positio
     }
     return false;
 }
-void parse_token_stream(const TokenStream* stream) {
-    if (stream == nullptr || stream->tokens == nullptr) {
-        printf("Error: attempt to parse a NULL token stream.\n");
-        return;
+/*------------------------------------------------------------------------------
+ *
+ * <function-declaration> ::= <function-header>";"
+ *
+ * ---------------------------------------------------------------------------*/
+static bool is_valid_function_declaration(const TokenStream * stream, size_t * position){
+    if(!is_valid_input(stream, position)){ return false; }
+    size_t temporary_position = *position;
+    if((is_valid_function_header(stream, &temporary_position)) && (temporary_position < stream->size) && token_at(stream, temporary_position)->type == SEMICOLON){
+        *position = temporary_position + 1;
+        return true;
     }
-    size_t position = 0;
-    if (is_valid_function_header(stream, &position)) {
-        printf("Working so far...\n");
-    }
-    printf("New position: %lu\n", position);
+    return false;
 }
+/*-----------------------------------------------------------------------------------
+ * <expression> ::= <assignment-expression> | <expression> , <assignment-expression>
+ *
+ * Current implementation returns true, advances pointer only if input is integer
+ * TODO implement full expression parsing
+ * ---------------------------------------------------------------------------------*/
+static bool is_valid_expression(const TokenStream * stream, size_t * position){
 
+    if (!is_valid_input(stream, position)){ return false; }
+
+    size_t temporary_position = *position;
+
+    if((stream->size - temporary_position >= 1) && token_at(stream, temporary_position)->type == INTEGER){
+        *position = temporary_position + 1;
+        return true;
+    }
+    return false;
+}
+static bool is_valid_jump_statement(const TokenStream * stream, size_t * position){
+
+    if(!is_valid_input(stream, position)){ return false; }
+
+    size_t temporary_position = *position;
+    if(stream->size - temporary_position >= 1 && token_at(stream, temporary_position)->type == KEYWORD){
+        if(compare_string_slice_to_c_string(token_at(stream, temporary_position)->slice, "continue") || compare_string_slice_to_c_string(token_at(stream, temporary_position)->slice, "break") || compare_string_slice_to_c_string(token_at(stream, temporary_position)->slice, "return")){
+            temporary_position++;
+            if(compare_string_slice_to_c_string(token_at(stream, temporary_position - 1)->slice, "return")){
+                is_valid_expression(stream, &temporary_position);
+            }
+            if(stream->size - temporary_position >= 1 && token_at(stream, temporary_position)->type == SEMICOLON){
+                *position = temporary_position + 1;
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+/*
+static bool is_valid_compound_statement(const TokenStream * stream, size_t * position){
+
+    if(!is_valid_input(stream, position)){ return false; }
+
+    size_t temporary_position = *position;
+    if(stream->size - temporary_position >= 1 && token_at(stream, temporary_position)->type == L_BRACE){
+        temporary_position++;
+        do{
+            if(stream->size - temporary_position >= 1 && token_at(stream, temporary_position)->type == R_BRACE){
+                *position = temporary_position + 1;
+                return true;
+            }
+        }while(is_valid_declaration(stream, &temporary_position) || is_valid_statement(stream, &temporary_position));
+    }
+
+    return false;
+}
+*/
 bool test_parse_function(const TokenStream *stream, const enum PARSER_FUNCTION_NAME function_name, const bool expected_result, size_t expected_position) {
     if (function_name == IS_VALID_PARAMETER) {
         size_t position = 0;
@@ -427,6 +428,24 @@ bool test_parse_function(const TokenStream *stream, const enum PARSER_FUNCTION_N
             printf("Test failed.\n");
             printf("Expected result: %d Actual result: %d Expected position: %lu Actual position: %lu\n", expected_result, function_return_value, expected_position, position);
             return false;
+        }
+        if (function_name == IS_VALID_FUNCTION_DECLARATION) {
+            size_t position = 0;
+            const bool function_return_value = is_valid_function_declaration(stream, &position);
+            if (function_return_value != expected_result || position != expected_position) {
+                printf("Test failed.\n");
+                printf("Expected result: %d Actual result: %d Expected position: %lu Actual position: %lu\n", expected_result, function_return_value, expected_position, position);
+                return false;
+            }
+        }
+        if (function_name == IS_VALID_JUMP_STATEMENT) {
+            size_t position = 0;
+            const bool function_return_value = is_valid_jump_statement(stream, &position);
+            if (function_return_value != expected_result || position != expected_position) {
+                printf("Test failed.\n");
+                printf("Expected result: %d Actual result: %d Expected position: %lu Actual position: %lu\n", expected_result, function_return_value, expected_position, position);
+                return false;
+            }
         }
     }
     return true;

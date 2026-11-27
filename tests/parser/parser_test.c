@@ -31,11 +31,23 @@ int run_parser_tests(const char * test_name) {
         return_status = test_runner(file_contents_2, IS_VALID_PARAMETER_LIST);
         free(file_contents_2);
     }
-    else if(strcmp(test_name, "is-function-definition") == 0){
+    else if(strcmp(test_name, "is-function-header") == 0){
         //Run tests for is_function_definition functionality
         char* file_contents_3 = read_file_to_memory("tests/parser/parser_function_tests/is_function_header_test_file.c");
         return_status = test_runner(file_contents_3, IS_VALID_FUNCTION_HEADER);
         free(file_contents_3);
+    }
+    else if(strcmp(test_name, "is-function-declaration") == 0){
+        //Run tests for is_function_definition functionality
+        char* file_contents_4 = read_file_to_memory("tests/parser/parser_function_tests/is_function_declaration_test_file.c");
+        return_status = test_runner(file_contents_4, IS_VALID_FUNCTION_DECLARATION);
+        free(file_contents_4);
+    }
+    else if(strcmp(test_name, "is-valid-jump-statement") == 0){
+        //Run tests for is_function_definition functionality
+        char* file_contents_5 = read_file_to_memory("tests/parser/parser_function_tests/is_valid_jump_statement_test_file.c");
+        return_status = test_runner(file_contents_5, IS_VALID_JUMP_STATEMENT);
+        free(file_contents_5);
     }
     else{
         printf("ERROR: invalid argument for test function entered.\n");

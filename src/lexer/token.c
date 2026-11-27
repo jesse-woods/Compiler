@@ -11,7 +11,7 @@ static bool is_valid_keyword(const string_slice* str) {
     if (!is_valid_string_slice(str)) return false;
 
     //We make this a static const so when called, the array of keywords is built only once
-    static const char* keywords[32] = {
+    static const char* keywords[37] = {
         "auto", "break", "case", "char",
         "const", "continue", "default", "do",
         "double", "else", "enum", "extern",
@@ -19,7 +19,9 @@ static bool is_valid_keyword(const string_slice* str) {
         "int", "long", "register", "return",
         "short", "signed", "sizeof", "static",
         "struct", "switch", "typedef", "union",
-        "unsigned", "void", "volatile", "while"
+        "unsigned", "void", "volatile", "while",
+        "_bool", "_complex", "_imaginary",
+        "inline", "restrict"
     };
 
     for (int i = 0; i < 32; i++) {

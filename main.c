@@ -93,7 +93,7 @@ static void lex_file(const char* file) {
 static void parse_file(const char* file) {
   char* file_contents = read_file_to_memory(file);
   const TokenStream* stream = lexical_analyzer(file_contents);
-  parse_token_stream(stream);
+  //parse_token_stream(stream);
   free_stream(stream);
   free(file_contents);
 }

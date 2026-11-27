@@ -40,7 +40,7 @@ TokenStream* lexical_analyzer(const char* input) {
     //Window logic for lexer to create tokens
     while (input[right] != '\0') {
         //move index "right" over one by one until a delimiter is found
-        while (!isDelimiter(input[right])) {
+        while (input[right] != 0 && !isDelimiter(input[right])) {
             right++;
         }
         //Once a delimiter is found, if there's a window, create a token.
