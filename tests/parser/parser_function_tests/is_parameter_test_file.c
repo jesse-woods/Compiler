@@ -1,4 +1,5 @@
 1 02 int a,
+1 02 double b)
 1 02 int a)
 1 03 signed int b,
 0 00 unsigned signed b)
@@ -23,3 +24,4 @@
 1 02 float a,
 0 00 int a
 0 00 int a b)
+1 03 volatile int hi)

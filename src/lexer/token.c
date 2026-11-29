@@ -24,7 +24,7 @@ static bool is_valid_keyword(const string_slice* str) {
         "inline", "restrict"
     };
 
-    for (int i = 0; i < 32; i++) {
+    for (int i = 0; i < 37; i++) {
         if (compare_string_slice_to_c_string(str, keywords[i])) {
             return true;
         }

@@ -7,13 +7,16 @@
 - [ ] Implement remaining C99 literal formats.
 
 ## Parser — Revisions
-- [ ] Update `is_type_specifier()` for C99 types.
-- [ ] Add `restrict` to `is_type_qualifier()`.
-- [ ] Implement `is_function_specifier()` for `inline`.
-- [ ] Implement reusable `is_valid_declaration_specifiers()`.
-- [ ] Remove unnecessary ordering restrictions on declaration specifiers.
+- [x] Update `is_type_specifier()` for C99 types.
+- [x] Add `restrict` to `is_type_qualifier()`.
+- [x] Implement `is_function_specifier()` for `inline`.
+- [ ] Refactor declaration-specifier parsing into a reusable `is_valid_declaration_specifiers()` that does not consume identifiers.
+- [ ] Remove ordering restrictions on declaration specifiers.
+- [ ] Move responsibility for identifier consumption into `is_declarator()`.
+- [ ] Implement full C99 declarator grammar.
 - [ ] Revisit function header parsing to accommodate full declarator grammar.
-
+- [ ] Implement abstract declarators.
+- [ ] Support unnamed parameters in function prototypes.
 ## Parser — Deferred Implementations
 - [ ] Replace temporary integer-only expression validation with full expression parsing.
 - [ ] Implement `goto` with identifier validation.
