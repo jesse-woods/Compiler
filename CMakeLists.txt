@@ -54,7 +54,11 @@ if(BUILD_TESTING)
     )
     add_test(
         NAME ParserFunctionTest5
-        COMMAND $<TARGET_FILE:Compiler> -t is-valid-jump-statement
+        COMMAND $<TARGET_FILE:Compiler> -t is-jump-statement
+    )
+    add_test(
+        NAME ParserFunctionTest7
+        COMMAND $<TARGET_FILE:Compiler> -t is-function-definition
     )
     set_tests_properties(
         LexerTest

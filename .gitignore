@@ -7,3 +7,4 @@ Testing/
 /.cache/
 /out.l
 compile_commands.json
+/build-debug/

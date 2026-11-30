@@ -405,13 +405,13 @@ static bool is_jump_statement(const TokenStream * stream, size_t * position){
     if(!is_valid_input(stream, position)){ return false; }
 
     size_t temporary_position = *position;
-    if(stream->size - temporary_position >= 1 && token_at(stream, temporary_position)->type == KEYWORD){
+    if(temporary_position < stream->size && token_at(stream, temporary_position)->type == KEYWORD){
         if(compare_string_slice_to_c_string(token_at(stream, temporary_position)->slice, "continue") || compare_string_slice_to_c_string(token_at(stream, temporary_position)->slice, "break") || compare_string_slice_to_c_string(token_at(stream, temporary_position)->slice, "return")){
             temporary_position++;
             if(compare_string_slice_to_c_string(token_at(stream, temporary_position - 1)->slice, "return")){
                 is_expression(stream, &temporary_position);
             }
-            if(stream->size - temporary_position >= 1 && token_at(stream, temporary_position)->type == SEMICOLON){
+            if(temporary_position < stream->size && token_at(stream, temporary_position)->type == SEMICOLON){
                 *position = temporary_position + 1;
                 return true;
             }
@@ -435,9 +435,12 @@ static bool is_jump_statement(const TokenStream * stream, size_t * position){
 static bool is_statement(const TokenStream * stream, size_t * position){
 
     if(!is_valid_input(stream, position)){ return false; }
-
-    return is_jump_statement(stream, position);
-
+    size_t temporary_position = *position;
+    if(is_jump_statement(stream, &temporary_position)){
+        *position = temporary_position;
+        return true;
+    }
+    return false;
 }
 /*---------------------------------------------------------------------------------------
  * declaration = declaration-specifiers, [init-declarator-list], ';';
@@ -447,7 +450,8 @@ static bool is_statement(const TokenStream * stream, size_t * position){
  *
  * ----------------------------------------------------------------------------------*/
 static bool is_declaration(const TokenStream * stream, size_t * position){
-    return true;
+    if(!is_valid_input(stream, position)){ return false; }
+    return false;
 }
 /*--------------------------------------------------------------------------------------
  * compound-statement = '{', {declaration-or-statement}, '}';
@@ -457,10 +461,10 @@ static bool is_compound_statement(const TokenStream * stream, size_t * position)
     if(!is_valid_input(stream, position)){ return false; }
 
     size_t temporary_position = *position;
-    if(stream->size - temporary_position >= 1 && token_at(stream, temporary_position)->type == L_BRACE){
+    if(is_valid_input(stream, &temporary_position) && token_at(stream, temporary_position)->type == L_BRACE){
         temporary_position++;
         do{
-            if(stream->size - temporary_position >= 1 && token_at(stream, temporary_position)->type == R_BRACE){
+            if(is_valid_input(stream, &temporary_position) && token_at(stream, temporary_position)->type == R_BRACE){
                 *position = temporary_position + 1;
                 return true;
             }
@@ -469,19 +473,31 @@ static bool is_compound_statement(const TokenStream * stream, size_t * position)
 
     return false;
 }
+static bool is_function_definition(const TokenStream * stream, size_t * position){
+
+    if (!is_valid_input(stream, position)) { return false; }
+
+    size_t temporary_position = *position;
+
+    if (is_function_header(stream, &temporary_position) && is_compound_statement(stream, &temporary_position)) {
+        *position = temporary_position;
+        return true;
+    }
+
+    return false;
+}
 bool test_parse_function(const TokenStream *stream, const enum PARSER_FUNCTION_NAME function_name, const bool expected_result, size_t expected_position) {
-    if (function_name == IS_VALID_PARAMETER) {
+    if (function_name == IS_PARAMETER) {
         size_t position = 0;
         const bool function_return_value = is_parameter(stream, &position);
         if (function_return_value != expected_result || position != expected_position) {
-
             printf("Test failed.\n");
             print_stream(stream);
             printf("\nExpected result: %d Actual result: %d Expected position: %lu Actual position: %lu\n", expected_result, function_return_value, expected_position, position);
             return false;
         }
     }
-    if (function_name == IS_VALID_PARAMETER_LIST) {
+    if (function_name == IS_PARAMETER_LIST) {
         size_t position = 0;
         const bool function_return_value = is_parameter_list(stream, &position);
         if (function_return_value != expected_result || position != expected_position) {
@@ -490,7 +506,7 @@ bool test_parse_function(const TokenStream *stream, const enum PARSER_FUNCTION_N
             return false;
         }
     }
-    if (function_name == IS_VALID_FUNCTION_HEADER) {
+    if (function_name == IS_FUNCTION_HEADER) {
         size_t position = 0;
         const bool function_return_value = is_function_header(stream, &position);
         if (function_return_value != expected_result || position != expected_position) {
@@ -499,7 +515,7 @@ bool test_parse_function(const TokenStream *stream, const enum PARSER_FUNCTION_N
             return false;
         }
     }
-    if (function_name == IS_VALID_FUNCTION_DECLARATION) {
+    if (function_name == IS_FUNCTION_DECLARATION) {
         size_t position = 0;
         const bool function_return_value = is_function_declaration(stream, &position);
         if (function_return_value != expected_result || position != expected_position) {
@@ -508,7 +524,7 @@ bool test_parse_function(const TokenStream *stream, const enum PARSER_FUNCTION_N
             return false;
         }
     }
-    if (function_name == IS_VALID_JUMP_STATEMENT) {
+    if (function_name == IS_JUMP_STATEMENT) {
         size_t position = 0;
         const bool function_return_value = is_jump_statement(stream, &position);
         if (function_return_value != expected_result || position != expected_position) {
@@ -517,7 +533,16 @@ bool test_parse_function(const TokenStream *stream, const enum PARSER_FUNCTION_N
             return false;
         }
     }
-
+    if (function_name == IS_FUNCTION_DEFINITION) {
+        size_t position = 0;
+        const bool function_return_value = is_function_definition(stream, &position);
+        if (function_return_value != expected_result || position != expected_position) {
+            printf("Test failed.\n");
+            print_stream(stream);
+            printf("\nExpected result: %d Actual result: %d Expected position: %lu Actual position: %lu\n", expected_result, function_return_value, expected_position, position);
+            return false;
+        }
+    }
     return true;
 }
 
