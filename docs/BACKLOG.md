@@ -1,6 +1,8 @@
 
 # C99 Compiler — Implementation Backlog
 
+## General
+- [ ] Change error messages from printf to fprintf and write messages to stderr.
 ## Lexer
 - [x] Expand C89 keyword table to include all 37 C99 keywords.
 - [ ] Verify support for single-line `//` comments.
@@ -28,6 +30,42 @@
 - [ ] Validate `break` and `continue` placement.
 - [ ] Validate return expressions against function return types.
 - [ ] Implement scope and symbol table management.
+
+## Memory Management
+- [x] Implement arena allocator.
+- [x] Implement allocation alignment.
+- [x] Implement checkpoint and rollback functionality.
+- [x] Implement arena reset and destruction.
+- [ ] Write arena allocator unit tests.
+- [ ] Integrate arena allocation into the parser.
+
+## Abstract Syntax Tree (AST)
+- [ ] Define AST node types.
+- [ ] Define translation unit node.
+- [ ] Define function definition node.
+- [ ] Define compound statement node.
+- [ ] Define return statement node.
+- [ ] Define integer constant expression node.
+- [ ] Construct AST nodes during parsing.
+- [ ] Integrate arena checkpoints with parser backtracking.
+- [ ] Implement AST printing for debugging.
+- [ ] Write AST construction tests.
+
+## Code Generation — x86-64
+- [ ] Implement assembly file emission.
+- [ ] Implement function label generation.
+- [ ] Implement integer constant emission.
+- [ ] Implement return statement emission.
+- [ ] Follow System V AMD64 calling convention.
+- [ ] Assemble and link generated assembly.
+- [ ] Verify executable exit status.
+
+## Code Generation — Deferred
+- [ ] Evaluate QBE as an intermediate backend.
+- [ ] Implement arithmetic expression generation.
+- [ ] Implement local variable storage.
+- [ ] Implement control flow.
+- [ ] Implement function calls.
 
 ## Current Milestone
 

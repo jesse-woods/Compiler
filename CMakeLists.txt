@@ -30,6 +30,8 @@ add_executable(Compiler
         tests/parser/parser_test.c
         include/tests/parser_test.h
         include/parser/parser_function_names.h
+        include/allocator/allocator.h
+        src/allocator/allocator.c
 )
 if(BUILD_TESTING)
     add_test(
