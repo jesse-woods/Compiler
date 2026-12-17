@@ -24,15 +24,15 @@
 static bool is_valid_input(const TokenStream * stream, const size_t * position){
 
     if (stream == nullptr || stream->tokens == nullptr) {
-        printf("Error: attempt to parse a NULL token stream.\n");
+        fprintf(stderr, "Error: attempt to parse a NULL token stream.\n");
         return false;
     }
     if (position == nullptr) {
-        printf("Error: attempt to parse a NULL position.\n");
+        fprintf(stderr, "Error: attempt to parse a NULL position.\n");
         return false;
     }
     if(*position >= stream->size){
-        printf("Error: position value out of bounds for TokenStream size.\n");
+        fprintf(stderr, "Error: position value out of bounds for TokenStream size.\n");
         return false;
     }
     return true;
@@ -493,7 +493,7 @@ bool test_parse_function(const TokenStream *stream, const enum PARSER_FUNCTION_N
         if (function_return_value != expected_result || position != expected_position) {
             printf("Test failed.\n");
             print_stream(stream);
-            printf("\nExpected result: %d Actual result: %d Expected position: %lu Actual position: %lu\n", expected_result, function_return_value, expected_position, position);
+            printf("\nExpected result: %d Actual result: %d Expected position: %zu Actual position: %zu\n", expected_result, function_return_value, expected_position, position);
             return false;
         }
     }
@@ -502,7 +502,7 @@ bool test_parse_function(const TokenStream *stream, const enum PARSER_FUNCTION_N
         const bool function_return_value = is_parameter_list(stream, &position);
         if (function_return_value != expected_result || position != expected_position) {
             printf("Test failed.\n");
-            printf("Expected result: %d Actual result: %d Expected position: %lu Actual position: %lu\n", expected_result, function_return_value, expected_position, position);
+            printf("Expected result: %d Actual result: %d Expected position: %zu Actual position: %zu\n", expected_result, function_return_value, expected_position, position);
             return false;
         }
     }
@@ -511,7 +511,7 @@ bool test_parse_function(const TokenStream *stream, const enum PARSER_FUNCTION_N
         const bool function_return_value = is_function_header(stream, &position);
         if (function_return_value != expected_result || position != expected_position) {
             printf("Test failed.\n");
-            printf("Expected result: %d Actual result: %d Expected position: %lu Actual position: %lu\n", expected_result, function_return_value, expected_position, position);
+            printf("Expected result: %d Actual result: %d Expected position: %zu Actual position: %zu\n", expected_result, function_return_value, expected_position, position);
             return false;
         }
     }
@@ -520,7 +520,7 @@ bool test_parse_function(const TokenStream *stream, const enum PARSER_FUNCTION_N
         const bool function_return_value = is_function_declaration(stream, &position);
         if (function_return_value != expected_result || position != expected_position) {
             printf("Test failed.\n");
-            printf("Expected result: %d Actual result: %d Expected position: %lu Actual position: %lu\n", expected_result, function_return_value, expected_position, position);
+            printf("Expected result: %d Actual result: %d Expected position: %zu Actual position: %zu\n", expected_result, function_return_value, expected_position, position);
             return false;
         }
     }
@@ -529,7 +529,7 @@ bool test_parse_function(const TokenStream *stream, const enum PARSER_FUNCTION_N
         const bool function_return_value = is_jump_statement(stream, &position);
         if (function_return_value != expected_result || position != expected_position) {
             printf("Test failed.\n");
-            printf("Expected result: %d Actual result: %d Expected position: %lu Actual position: %lu\n", expected_result, function_return_value, expected_position, position);
+            printf("Expected result: %d Actual result: %d Expected position: %zu Actual position: %zu\n", expected_result, function_return_value, expected_position, position);
             return false;
         }
     }
@@ -539,7 +539,7 @@ bool test_parse_function(const TokenStream *stream, const enum PARSER_FUNCTION_N
         if (function_return_value != expected_result || position != expected_position) {
             printf("Test failed.\n");
             print_stream(stream);
-            printf("\nExpected result: %d Actual result: %d Expected position: %lu Actual position: %lu\n", expected_result, function_return_value, expected_position, position);
+            printf("\nExpected result: %d Actual result: %d Expected position: %zu Actual position: %zu\n", expected_result, function_return_value, expected_position, position);
             return false;
         }
     }

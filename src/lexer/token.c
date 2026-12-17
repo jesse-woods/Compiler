@@ -40,7 +40,7 @@ static bool is_valid_keyword(const string_slice* str) {
 
 static bool is_valid_identifier(const string_slice* str) {
     if (!is_valid_string_slice(str) || str->length == 0) {
-        printf("Attempt to check if invalid string is identifier.\n");
+        fprintf(stderr, "Error: Attempt to check if invalid string is identifier.\n");
         return false;
     }
 
@@ -80,19 +80,19 @@ static bool is_integer(const string_slice* str) {
             }
         return i == str->length;
     }
-    printf("Attempt to compare invalid string to an integer.\n");
+    fprintf(stderr, "Error: Attempt to compare invalid string to an integer.\n");
     return false;
 }
 
 Token* create_token(const char* input, const size_t length, const size_t row, const size_t column) {
 
     if (input == nullptr || length == 0) {
-        printf("Error creating token: string input null or empty.\n");
+        fprintf(stderr, "Error creating token: string input null or empty.\n");
         return nullptr;
     }
     const auto token = (Token*)malloc(sizeof(Token));
     if (token == nullptr) {
-        printf("Error creating token: malloc failed.\n");
+        fprintf(stderr, "Error creating token: malloc failed.\n");
         return nullptr;
     }
 
@@ -163,7 +163,7 @@ Token* create_token(const char* input, const size_t length, const size_t row, co
 }
 void print_token(const Token* token) {
     if (token == nullptr) {
-        printf("Error printing token: null token.\n");
+        fprintf(stderr, "Error printing token: null token.\n");
         return;
     }
     printf("Token: ");

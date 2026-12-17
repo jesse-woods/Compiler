@@ -26,7 +26,7 @@ bool compare_string_slice_to_c_string(const string_slice* str, const char* cstr)
 const string_slice* slice_string(const char* sliced_string, const size_t start, const size_t length){
     if (sliced_string == nullptr || sliced_string[0] == '\0')
     {
-        printf("Attempt to slice empty string.\n");
+        fprintf(stderr, "Error: Attempt to slice empty string.\n");
         return nullptr;
     }
     const auto return_slice = (string_slice*)malloc(sizeof(string_slice));
@@ -43,7 +43,7 @@ const string_slice* slice_string(const char* sliced_string, const size_t start, 
 void print_slice(const string_slice* str)
 {
     if (str == nullptr) {
-        printf("Attempt to print empty string.\n");
+        fprintf(stderr, "Error: Attempt to print empty string.\n");
         return;
     }
 

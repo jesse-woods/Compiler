@@ -56,7 +56,7 @@ int run_parser_tests(const char * test_name) {
         free(file_contents_7);
     }
     else{
-        printf("ERROR: invalid argument for test function entered.\n");
+        fprintf(stderr, "ERROR: invalid argument for test function entered.\n");
     }
     return return_status;
 }

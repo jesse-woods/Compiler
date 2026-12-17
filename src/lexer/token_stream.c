@@ -11,7 +11,7 @@ TokenStream* create_stream()
     const auto stream = (TokenStream*)malloc(sizeof(TokenStream));
     if (stream == nullptr)
     {
-        printf("Error: malloc failed\n");
+        fprintf(stderr, "Error: malloc failed\n");
         return nullptr;
     }
     stream->tokens = nullptr;
@@ -25,7 +25,7 @@ void push_token(TokenStream* stream, Token* token)
 {
     if (stream == nullptr || token == nullptr)
     {
-        printf("Error: Token Stream or Token is null\n");
+        fprintf(stderr, "Error: Token Stream or Token is null\n");
         return;
     }
 
@@ -37,7 +37,7 @@ void push_token(TokenStream* stream, Token* token)
         const auto new_tokens = (Token**)realloc(stream->tokens, new_capacity * sizeof(Token*));
         if (new_tokens == nullptr)
         {
-            printf("Error: realloc failed\n");
+            fprintf(stderr, "Error: realloc failed\n");
             return;
         }
 
@@ -53,8 +53,7 @@ Token* token_at(const TokenStream* stream, const size_t index)
 {
     if (stream == nullptr || index >= stream->size)
     {
-        printf("Error: index out of bounds or stream is null\n");
-        printf("Referenced index: %lu", index);
+        fprintf(stderr, "Error: index %zu out of bounds or stream is null\n", index);
         return nullptr;
     }
     return stream->tokens[index];

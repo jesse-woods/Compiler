@@ -2,7 +2,7 @@
 # C99 Compiler — Implementation Backlog
 
 ## General
-- [ ] Change error messages from printf to fprintf and write messages to stderr.
+- [x] Change error messages from printf to fprintf and write messages to stderr.
 ## Lexer
 - [x] Expand C89 keyword table to include all 37 C99 keywords.
 - [ ] Verify support for single-line `//` comments.

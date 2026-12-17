@@ -27,7 +27,7 @@ static bool isPunctuation(const char c) {
 TokenStream* lexical_analyzer(const char* input) {
 
     if (input == nullptr) {
-        printf("Error: attempt to lexical analyzer with null input\n");
+        fprintf(stderr, "Error: attempt to call lexical analyzer with null input\n");
         return nullptr;
     }
 
